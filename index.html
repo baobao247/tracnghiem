@@ -1,286 +1,327 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Luyện Trắc Nghiệm — Xáo trộn đề thông minh</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('bari_theme');
+        if (!t && localStorage.getItem('quiz_dark_v3') === '1') t = 'dark';
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (t === 'dark' || t === 'light') {
+          if (m) m.content = t;
+          document.documentElement.dataset.theme = t;
+        } else {
+          var d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = d ? 'dark' : 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Luyện Trắc Nghiệm Pro — Parser v4 &amp; Phòng Thi Thông Minh</title>
+  <meta name="description" content="Luyện thi trắc nghiệm từ file DOCX/PDF/TXT với Parser v4 hỗ trợ đáp án in đậm, bảng đáp án cuối đề, câu hỏi Đúng/Sai THPT 2025, đồng hồ đếm ngược và kho đề offline.">
+  <meta property="og:title" content="Luyện Trắc Nghiệm Pro — Parser v4">
+  <meta property="og:description" content="Tạo phòng thi thử từ DOCX, PDF, TXT ngay trên trình duyệt — Xáo câu, cắm cờ, đếm ngược và lưu kho đề cục bộ.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a href="#uploadView" class="skip-link">Bỏ qua tới nội dung chính</a>
 
-<!-- Back to Hub Navigation -->
-<a href="../in4/index.html" class="hub-pill" title="Về trang cá nhân (in4)"><i class="fas fa-arrow-left"></i> <span>in4</span></a>
-
-<div class="app">
-
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-logo"><i class="fas fa-layer-group"></i></div>
-      <div>
-        <h1>Luyện Trắc Nghiệm</h1>
-        <p>Parser v3 · Hỗ trợ A-Z · Đa định dạng</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="helpBtn" title="Hướng dẫn (Ctrl+/)"><i class="fas fa-circle-question"></i></button>
-      <button class="icon-btn" id="themeBtn" title="Đổi sáng/tối"><i class="fas fa-moon" id="themeIcon"></i></button>
-    </div>
-  </header>
-
-  <main id="uploadView">
-    <section class="card">
-      <div class="input-tabs">
-        <button class="input-tab active" data-tab="file"><i class="fas fa-file-arrow-up"></i> Tải file</button>
-        <button class="input-tab" data-tab="paste"><i class="fas fa-paste"></i> Dán text</button>
-      </div>
-
-      <div id="tabFile">
-        <div class="dropzone" id="dropzone">
-          <i class="fas fa-cloud-arrow-up icon"></i>
-          <div class="title">Kéo thả file vào đây</div>
-          <div class="sub">hoặc bấm để chọn · Hỗ trợ .docx và .pdf</div>
-          <input type="file" id="fileInput" accept=".docx,.pdf" hidden>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../in4/index.html" id="hubBackLink" class="hub-pill" title="Về trang cá nhân (in4)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>in4</span>
+        </a>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div>
+            <h1>Luyện Trắc Nghiệm Pro</h1>
+            <p>Parser v4 · DOCX in đậm · Đúng/Sai THPT · Kho đề Offline</p>
+          </div>
         </div>
-        <div class="file-info" id="fileInfo"></div>
       </div>
 
-      <div id="tabPaste" class="hidden">
-        <textarea class="paste-area" id="pasteArea" placeholder="Dán nội dung đề thi vào đây...
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="bankBtn" title="Kho đề đã lưu & Lịch sử" aria-label="Kho đề đã lưu và lịch sử">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="helpBtn" title="Hướng dẫn (Ctrl+/)" aria-label="Hướng dẫn định dạng và phím tắt">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" title="Đổi sáng/tối" aria-label="Đổi giao diện sáng tối" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="uploadView">
+      <section class="card">
+        <div class="input-tabs" role="tablist" aria-label="Nguồn nhập đề thi">
+          <button type="button" class="input-tab active" data-tab="file" role="tab" aria-selected="true">Tải file đề</button>
+          <button type="button" class="input-tab" data-tab="paste" role="tab" aria-selected="false">Dán văn bản</button>
+        </div>
+
+        <div id="tabFile">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Chọn hoặc kéo thả file đề thi DOCX, PDF, TXT, MD, JSON">
+            <svg class="dz-icon" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="title">Kéo thả file đề thi vào đây</div>
+            <div class="sub">hoặc bấm để chọn · Hỗ trợ .docx, .pdf, .txt, .md, .json</div>
+            <input type="file" id="fileInput" accept=".docx,.pdf,.txt,.md,.json" hidden>
+          </div>
+          <div class="file-info" id="fileInfo"></div>
+        </div>
+
+        <div id="tabPaste" class="hidden">
+          <label class="sr-only" for="pasteArea">Nội dung đề thi</label>
+          <textarea class="paste-area" id="pasteArea" placeholder="Dán nội dung đề thi vào đây...
 
 Ví dụ:
 Câu 1: Thủ đô của Việt Nam là?
-A. Hà Nội
+*A. Hà Nội
 B. Đà Nẵng
-*C. TP.HCM
+C. TP.HCM
 D. Cần Thơ
+Giải thích: Hà Nội là thủ đô của nước Việt Nam.
 
 Câu 2: 2 + 2 = ?
-A. 3
-B. 4
-C. 5
-D. 6
+A. 3   B. 4   C. 5   D. 6
 Đáp án: B"></textarea>
-      </div>
-
-      
-      <!-- SAMPLE QUIZZES ROW -->
-      <div style="margin: 14px 0; padding: 12px 16px; background: var(--surface-2); border-radius: 14px; border: 1px solid var(--border);">
-        <div style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
-          <i class="fas fa-wand-magic-sparkles"></i> Đề thi mẫu sẵn sàng làm ngay (không cần tải file):
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn" style="padding:6px 12px; font-size:0.8rem;" id="sampleEngBtn">🇬🇧 Tiếng Anh THPT</button>
-          <button type="button" class="btn" style="padding:6px 12px; font-size:0.8rem;" id="sampleWebBtn">💻 Lập trình & CNTT</button>
-          <button type="button" class="btn" style="padding:6px 12px; font-size:0.8rem;" id="sampleGenBtn">🌍 Kiến thức tổng hợp</button>
-        </div>
-      </div>
 
-      <div class="options">
-        
-        <label class="opt-check">
-          <input type="checkbox" id="practiceMode">
-          <div>
-            <div class="label">💡 Chế độ luyện tập (Instant Feedback)</div>
-            <div class="desc">Hiện ngay kết quả đúng/sai khi chọn đáp án từng câu</div>
+        <div class="sample-box">
+          <div class="sample-title">Đề thi mẫu sẵn sàng làm ngay:</div>
+          <div class="sample-row">
+            <button type="button" class="btn btn-sm" id="sampleEngBtn" data-sample="eng">🇬🇧 Tiếng Anh THPT</button>
+            <button type="button" class="btn btn-sm" id="sampleWebBtn" data-sample="web">💻 Lập trình &amp; Web</button>
+            <button type="button" class="btn btn-sm" id="sampleGenBtn" data-sample="gen">🌍 Kiến thức &amp; Đúng/Sai</button>
           </div>
-        </label>
-        <label class="opt-check">
-          <input type="checkbox" id="shuffleQ" checked>
-          <div>
-            <div class="label">🔀 Xáo trộn thứ tự câu hỏi</div>
-            <div class="desc">Câu hỏi sẽ xuất hiện theo thứ tự ngẫu nhiên</div>
+        </div>
+
+        <div class="options">
+          <label class="opt-check" for="practiceMode">
+            <input type="checkbox" id="practiceMode">
+            <div>
+              <div class="label">Chế độ luyện tập (Instant Feedback)</div>
+              <div class="desc">Báo đúng/sai &amp; giải thích ngay khi chọn từng câu (khóa đáp án sau lần chọn đầu)</div>
+            </div>
+          </label>
+          <label class="opt-check" for="shuffleQ">
+            <input type="checkbox" id="shuffleQ" checked>
+            <div>
+              <div class="label">Xáo trộn thứ tự câu hỏi</div>
+              <div class="desc">Hiển thị câu hỏi theo thứ tự ngẫu nhiên</div>
+            </div>
+          </label>
+          <label class="opt-check" for="shuffleOpt">
+            <input type="checkbox" id="shuffleOpt" checked>
+            <div>
+              <div class="label">Xáo trộn đáp án trong câu</div>
+              <div class="desc">Tự động gán lại nhãn A/B/C/D sau khi đảo</div>
+            </div>
+          </label>
+          <label class="opt-check" for="focusModeOpt">
+            <input type="checkbox" id="focusModeOpt">
+            <div>
+              <div class="label">Chế độ Tập trung (1 câu / trang)</div>
+              <div class="desc">Hiển thị từng câu một tránh rối mắt trên đề dài</div>
+            </div>
+          </label>
+          <div class="opt-select-row">
+            <label for="timeLimitSelect">Thời gian thi:</label>
+            <select id="timeLimitSelect" class="select-ctrl">
+              <option value="0">Không giới hạn (Đếm tiến)</option>
+              <option value="15">15 phút (Đếm ngược)</option>
+              <option value="30">30 phút (Đếm ngược)</option>
+              <option value="45">45 phút (Đếm ngược)</option>
+              <option value="50">50 phút (Chuẩn THPT)</option>
+              <option value="90">90 phút (Đếm ngược)</option>
+            </select>
           </div>
-        </label>
-        <label class="opt-check">
-          <input type="checkbox" id="shuffleOpt" checked>
-          <div>
-            <div class="label">🔄 Xáo trộn đáp án trong câu</div>
-            <div class="desc">Đáp án được xáo lại, nhãn A/B/C/D gán lại theo vị trí mới</div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg btn-cta" id="processBtn">
+          Phân tích &amp; Xử lý đề
+        </button>
+
+        <div class="progress hidden" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-msg" id="statusMsg" aria-live="polite">Sẵn sàng. Tải file hoặc dán đề rồi bấm Phân tích.</div>
+
+        <div class="preview hidden" id="previewBox">
+          <div class="preview-title">Xem trước đề thi</div>
+          <div class="preview-stats" id="previewStats"></div>
+          <div class="preview-list" id="previewList"></div>
+          <div class="parsed-actions hidden" id="parsedActionRow">
+            <button type="button" class="btn btn-success btn-lg" id="startQuizBtn">▶ Bắt đầu làm bài</button>
+            <button type="button" class="btn btn-lg" id="saveBankBtn">💾 Lưu vào kho</button>
           </div>
-        </label>
-      </div>
-
-      <button class="btn btn-primary btn-lg btn-cta" id="processBtn">
-        <i class="fas fa-rocket"></i> Xử lý đề
-      </button>
-
-      <div class="progress hidden" id="progressBar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="status-msg" id="statusMsg">⏳ Sẵn sàng. Tải file hoặc dán text rồi bấm Xử lý.</div>
-
-      <div class="preview hidden" id="previewBox">
-        <div class="preview-title"><i class="fas fa-check-circle"></i> Xem trước đề thi</div>
-        <div class="preview-stats" id="previewStats"></div>
-        <div class="preview-list" id="previewList"></div>
-      </div>
-    </section>
-  </main>
-
-  <main id="quizView" class="hidden">
-    <div class="quiz-topbar">
-      <div class="progress-info">
-        <div class="progress-text">
-          <span>Đã làm <span class="strong" id="answeredCount">0</span> / <span id="totalCount">0</span></span>
-          <span class="strong" id="percentDone">0%</span>
         </div>
-        <div class="progress">
-          <div class="progress-fill" id="quizProgressFill"></div>
+      </section>
+    </main>
+
+    <main id="quizView" class="hidden">
+      <div class="quiz-topbar">
+        <div class="progress-info">
+          <div class="progress-text">
+            <span>Đã làm <span class="strong" id="answeredCount">0</span> / <span id="totalCount">0</span></span>
+            <span class="strong" id="percentDone">0%</span>
+          </div>
+          <div class="progress">
+            <div class="progress-fill" id="quizProgressFill"></div>
+          </div>
+        </div>
+        <div class="timer" id="timerBox">
+          <span aria-hidden="true">⏱</span>
+          <span id="timerText">00:00</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-sm hidden" id="navReopenBtn" title="Mở lại bản đồ câu hỏi">Bản đồ</button>
+          <button type="button" class="btn btn-sm" id="focusToggleBtn" title="Chuyển chế độ 1 câu / tất cả" aria-pressed="false">1 câu</button>
+          <button type="button" class="btn btn-sm" id="toggleTimerBtn" title="Ẩn/hiện đồng hồ" aria-label="Ẩn hoặc hiện đồng hồ" aria-pressed="true">👁</button>
+          <button type="button" class="btn btn-sm" id="backBtn" title="Quay lại" aria-label="Quay lại trang nhập đề">←</button>
+          <button type="button" class="btn btn-success" id="submitBtn">Nộp bài</button>
         </div>
       </div>
-      <div class="timer" id="timerBox">
-        <i class="fas fa-stopwatch"></i>
-        <span id="timerText">00:00</span>
-      </div>
-      <div class="actions">
-        <button class="btn" id="toggleTimerBtn" title="Ẩn/hiện đồng hồ"><i class="fas fa-eye"></i></button>
-        <button class="btn" id="backBtn" title="Quay lại"><i class="fas fa-arrow-left"></i></button>
-        <button class="btn btn-success" id="submitBtn"><i class="fas fa-paper-plane"></i> <span class="lbl">Nộp bài</span></button>
-      </div>
-    </div>
 
-    
-      <!-- POST-SUBMIT REVIEW FILTER BAR -->
-      <div id="reviewFilterBar" style="display:none; margin: 16px 0; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);"><i class="fas fa-filter"></i> Lọc xem câu hỏi:</span>
-        <div style="display: flex; gap: 6px;">
-          <button type="button" class="btn active" id="rfAll" style="font-size: 0.78rem; padding: 4px 10px;">Tất cả</button>
-          <button type="button" class="btn" id="rfWrong" style="font-size: 0.78rem; padding: 4px 10px; color: var(--danger);"><i class="fas fa-xmark"></i> Chỉ câu sai</button>
-          <button type="button" class="btn" id="rfCorrect" style="font-size: 0.78rem; padding: 4px 10px; color: var(--success);"><i class="fas fa-check"></i> Chỉ câu đúng</button>
+      <div id="reviewFilterBar" class="review-filter-bar hidden">
+        <span class="rf-label">Lọc xem lại:</span>
+        <div class="rf-group">
+          <button type="button" class="btn btn-sm rf-btn active" data-rfilter="all" aria-pressed="true">Tất cả</button>
+          <button type="button" class="btn btn-sm rf-btn rf-wrong" data-rfilter="wrong" aria-pressed="false">Câu sai</button>
+          <button type="button" class="btn btn-sm rf-btn rf-ok" data-rfilter="correct" aria-pressed="false">Câu đúng</button>
+          <button type="button" class="btn btn-sm rf-btn" data-rfilter="skipped" aria-pressed="false">Bỏ trống</button>
+          <button type="button" class="btn btn-sm rf-btn" data-rfilter="flagged" aria-pressed="false">⚑ Cắm cờ</button>
         </div>
       </div>
+
       <div id="questionsContainer"></div>
-  </main>
+    </main>
 
-  <aside class="navigator hidden" id="navigator">
-    <div class="navigator-head">
-      <span class="title">Câu hỏi</span>
-      <button id="navCloseBtn" title="Ẩn navigator"><i class="fas fa-times"></i></button>
-    </div>
-    <div class="navigator-grid" id="navGrid"></div>
-  </aside>
-
-</div>
-
-<div class="modal-backdrop" id="scoreModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-trophy"></i> Kết quả</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <div class="score-hero">
-      <div>
-        <span class="num" id="scoreNum">0</span>
-        <span class="of">/ <span id="scoreTotal">0</span></span>
+    <aside class="navigator hidden" id="navigator" aria-label="Bản đồ câu hỏi">
+      <div class="navigator-head">
+        <span class="title">Bản đồ câu hỏi</span>
+        <button type="button" id="navCloseBtn" title="Thu gọn bản đồ" aria-label="Thu gọn bản đồ câu hỏi">✕</button>
       </div>
-      <div class="pct" id="scorePct">0%</div>
-      <div class="rank" id="scoreRank">—</div>
-    </div>
-    <div class="score-stats">
-      <div class="score-stat ok"><div class="v" id="statCorrect">0</div><div class="l">Đúng</div></div>
-      <div class="score-stat bad"><div class="v" id="statWrong">0</div><div class="l">Sai</div></div>
-      <div class="score-stat skip"><div class="v" id="statSkipped">0</div><div class="l">Bỏ trống</div></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn" id="exportBtn"><i class="fas fa-download"></i> Xuất kết quả</button>
-      <button class="btn" id="reviewBtn"><i class="fas fa-eye"></i> Xem lại</button>
-      <button class="btn btn-primary" id="retryBtn"><i class="fas fa-rotate-right"></i> Làm lại</button>
-      <button class="btn" id="retryWrongBtn" style="background:var(--warning-soft); border-color:var(--warning); color:var(--warning); font-weight:700;"><i class="fas fa-triangle-exclamation"></i> Ôn lại câu sai</button>
-      <button class="btn btn-success" id="newQuizBtn"><i class="fas fa-plus"></i> Đề mới</button>
-    </div>
+      <div class="navigator-grid" id="navGrid"></div>
+    </aside>
   </div>
-</div>
 
-<div class="modal-backdrop" id="helpModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-circle-question"></i> Hướng dẫn</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
+  <!-- NATIVE DIALOG: SCORE -->
+  <dialog id="scoreDialog" class="modal-dialog" closedby="any" aria-labelledby="score-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="score-dialog-title">Kết quả bài thi</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
+      </div>
+      <div class="score-hero">
+        <div>
+          <span class="num" id="scoreNum">0</span>
+          <span class="of">/ <span id="scoreTotal">0</span></span>
+        </div>
+        <div class="pct" id="scorePct">0%</div>
+        <div class="rank" id="scoreRank">—</div>
+      </div>
+      <div class="score-stats">
+        <div class="score-stat ok"><div class="v" id="statCorrect">0</div><div class="l">Đúng</div></div>
+        <div class="score-stat bad"><div class="v" id="statWrong">0</div><div class="l">Sai</div></div>
+        <div class="score-stat skip"><div class="v" id="statSkipped">0</div><div class="l">Bỏ trống</div></div>
+      </div>
+      <div class="modal-actions score-actions">
+        <button type="button" class="btn" id="exportBtn">Xuất .TXT</button>
+        <button type="button" class="btn" id="reviewBtn">Xem lại bài</button>
+        <button type="button" class="btn btn-primary" id="retryBtn">Làm lại đề</button>
+        <button type="button" class="btn btn-warn" id="retryWrongBtn">Ôn câu sai</button>
+        <button type="button" class="btn btn-success" id="newQuizBtn">Đề mới</button>
+      </div>
     </div>
+  </dialog>
 
-    <div class="help-section">
-      <h4>📄 Định dạng file hỗ trợ</h4>
-      <pre>Câu 1: Thủ đô của Việt Nam là?
-A. Hà Nội
-B. Đà Nẵng
-*C. TP.HCM
-D. Cần Thơ
-
-Câu 2. 2 + 2 = ?
-A. 3
-B. 4
-C. 5
-D. 6
-Đáp án: B
-
-Question 3: What is 2+2?
-A. 3
-B. 4
-*B. 4</pre>
+  <!-- NATIVE DIALOG: EXAM BANK -->
+  <dialog id="bankDialog" class="modal-dialog" closedby="any" aria-labelledby="bank-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="bank-dialog-title">Kho đề &amp; Lịch sử làm bài</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
+      </div>
+      <div id="bankContent"></div>
     </div>
+  </dialog>
 
-    <div class="help-section">
-      <h4>✅ Cách đánh dấu đáp án đúng</h4>
-      <ul>
-        <li>Dấu <code>*</code> trước chữ cái: <code>*C. TP.HCM</code>, <code>* C. TP.HCM</code></li>
-        <li>Hoặc dòng riêng: <code>Đáp án: C</code>, <code>Answer: C</code></li>
-      </ul>
+  <!-- NATIVE DIALOG: HELP -->
+  <dialog id="helpDialog" class="modal-dialog" closedby="any" aria-labelledby="help-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="help-dialog-title">Hướng dẫn Parser v4 &amp; Phím tắt</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
+      </div>
+      <div class="help-section">
+        <h2>Định dạng được hỗ trợ tự động</h2>
+        <pre>Câu 1: Thủ đô của Việt Nam là?
+*A. Hà Nội
+B. Đà Nẵng   C. TP.HCM   D. Huế
+Giải thích: Hà Nội là thủ đô Việt Nam.
+
+Câu 2: Chọn Đúng/Sai cho các ý sau:
+a) *Đ Ý thứ nhất đúng
+b) *S Ý thứ hai sai</pre>
+      </div>
+      <div class="help-section">
+        <h2>Tính năng nhận diện thông minh</h2>
+        <ul>
+          <li>Tự nhận diện đáp án <strong>in đậm / gạch chân</strong> trong file <code>.docx</code>!</li>
+          <li>Hỗ trợ đáp án viết ngang cùng dòng (<code>A. ... B. ... C. ... D. ...</code>) và phương án nhiều dòng.</li>
+          <li>Hỗ trợ <strong>Bảng đáp án cuối đề</strong> (<code>1A 2B 3C 4D...</code>) và dòng <code>Đáp án: B</code> / <code>Giải thích: ...</code>.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h2>Phím tắt khi làm bài</h2>
+        <ul>
+          <li><kbd>1</kbd>–<kbd>9</kbd> — chọn đáp án A–I của câu đang xem</li>
+          <li><kbd>←</kbd> / <kbd>→</kbd> — chuyển câu trước / câu sau</li>
+          <li><kbd>F</kbd> — cắm cờ đánh dấu câu phân vân</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — nộp bài</li>
+          <li><kbd>Ctrl</kbd>+<kbd>/</kbd> — mở trợ giúp</li>
+        </ul>
+      </div>
     </div>
+  </dialog>
 
-    <div class="help-section">
-      <h4>🔀 Định dạng câu hỏi được nhận diện</h4>
-      <ul>
-        <li><code>Câu 1:</code> · <code>Câu 1.</code> · <code>Câu 1)</code></li>
-        <li><code>Question 1:</code> (tiếng Anh)</li>
-        <li><code>1.</code> · <code>1)</code> (khi không có "Câu")</li>
-        <li>Có thể trộn nhiều định dạng trong cùng 1 file</li>
-      </ul>
+  <!-- NATIVE DIALOG: CONFIRM -->
+  <dialog id="confirmDialog" class="modal-dialog modal-dialog-sm" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="confirm-dialog-title">Xác nhận</h1>
+      </div>
+      <p class="dialog-sub" id="confirmDialogMsg"></p>
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="cancel" class="btn" autofocus>Hủy bỏ</button>
+        <button type="submit" value="confirm" class="btn btn-primary">Xác nhận</button>
+      </form>
     </div>
+  </dialog>
 
-    <div class="help-section">
-      <h4>🔤 Đáp án được hỗ trợ</h4>
-      <ul>
-        <li>Từ <code>A</code> đến <code>Z</code> (không chỉ A-D)</li>
-        <li>Dấu phân cách: <code>.</code> · <code>)</code> · <code>:</code></li>
-        <li>Nếu 1 câu không có đáp án đúng → hiện cảnh báo, không chấm điểm câu đó</li>
-      </ul>
-    </div>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
-    <div class="help-section">
-      <h4>⌨️ Phím tắt khi làm bài</h4>
-      <ul>
-        <li><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> — chọn đáp án A B C D</li>
-        <li><span class="kbd">←</span> <span class="kbd">→</span> — chuyển câu trước / sau</li>
-        <li><span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> — nộp bài</li>
-        <li><span class="kbd">Esc</span> — đóng hộp thoại</li>
-        <li><span class="kbd">Ctrl</span>+<span class="kbd">/</span> — mở trợ giúp này</li>
-      </ul>
-    </div>
-
-    <div class="help-section">
-      <h4>💡 Mẹo</h4>
-      <ul>
-        <li>Bài làm được tự động lưu — lỡ đóng tab vẫn còn</li>
-        <li>Có thể ẩn/hiện đồng hồ đếm thời gian</li>
-        <li>Sau khi nộp, bấm "Xem lại" để thấy câu nào đúng/sai</li>
-        <li>Câu có đáp án lỗi hiển thị badge tím</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
-<div class="toast-wrap" id="toastWrap"></div>
-
-
-  <!-- Modular Scripts -->
-  <script src="js/app.js"></script>
-  <script src="js/quiz-parser.js"></script>
-  <script src="js/quiz-engine.js"></script>
+  <!-- Modular Deferred Scripts (Zero ES modules -> 100% file:/// + GitHub Pages safe) -->
+  <script defer src="js/samples.js"></script>
+  <script defer src="js/quiz-parser.js"></script>
+  <script defer src="js/exam-bank.js"></script>
+  <script defer src="js/quiz-engine.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
