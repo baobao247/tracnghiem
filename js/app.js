@@ -18,6 +18,8 @@
   function resolveTheme() {
     let stored = null;
     try {
+      const qp = new URLSearchParams(location.search).get('theme');
+      if (qp === 'dark' || qp === 'light') return qp;
       stored = localStorage.getItem(THEME_KEY);
       if (!stored && localStorage.getItem(LEGACY_DARK_KEY) === '1') stored = 'dark';
     } catch (e) {}
@@ -356,6 +358,14 @@
       if (hasDialog || inInput) return;
       Engine.handleShortcutKey(e);
     });
+
+    try {
+      const tabParam = new URLSearchParams(location.search).get('tab');
+      if (tabParam === 'file' || tabParam === 'paste') {
+        const targetTab = document.querySelector('.input-tab[data-tab="' + tabParam + '"]');
+        if (targetTab) targetTab.click();
+      }
+    } catch (e) {}
   }
 
   function registerSW() {

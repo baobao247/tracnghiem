@@ -151,7 +151,7 @@
   const RE_ANSWER_SINGLE = /^(?:[Đđ]áp\s*án(?:\s+đúng)?|Answer(?:\s+key)?)\s*[:.=\-]?\s*([A-Z])\b/i;
   const RE_EXPLAIN = /^(?:Giải\s*thích|Hướng\s*dẫn(?:\s+giải)?|Explanation|Note)\s*[:.\-]\s*(.+)$/i;
   const RE_OPTION_START = /^(\*)?\s*(?:\(([A-Za-z])\)|([A-Za-z])\s*[.):])\s+([\s\S]+)$/;
-  const RE_TF_LINE = /^(\*(?:[ĐđSs]|[TFtf])?)?\s*([a-d])\s*[).]\s*(?:\[(Đ|S|Đúng|Sai)\]\s*)?([\s\S]+)$/i;
+  const RE_TF_LINE = /^(\*(?:[ĐđSsTtFf])?)?\s*([a-d])\s*([).])\s*(?:(?:\[(Đúng|đúng|Sai|sai|Đ|đ|S|s|True|true|False|false|T|t|F|f)\]|(\*(?:Đúng|đúng|Sai|sai|Đ|đ|S|s|True|true|False|false|T|t|F|f))(?=\s))\s*)?([\s\S]+)$/;
   const RE_KEY_HEADER = /^(?:(?:BẢNG\s+)?ĐÁP\s+ÁN(?:\s+THAM\s+KHẢO|\s+CHI\s+TIẾT)?|ANSWER\s+KEY)\s*:?$/i;
 
   function splitInlineOptions(line) {
@@ -271,16 +271,17 @@
         continue;
       }
 
-      // Check True/False 4-statement item (lowercase a) b) c) d) with *Đ/*S or [Đ]/[S])
+      // Check True/False 4-statement item (lowercase a-d only so *A. MCQ options are never mis-parsed as TF)
       const tfM = line.match(RE_TF_LINE);
-      if (tfM && (options.length === 0) && (tfM[1] || tfM[3] || /^[a-d]\)/.test(line.replace(/^\*\S*\s*/, '')))) {
-        const marker = (tfM[1] || tfM[3] || '').toUpperCase();
+      const hasExplicitTfMarker = tfM && Boolean((tfM[1] && tfM[1].length > 1) || tfM[4] || tfM[5]);
+      if (tfM && options.length === 0 && (hasExplicitTfMarker || tfM[3] === ')')) {
+        const cleanMarker = (tfM[4] || tfM[5] || tfM[1] || '').replace(/^\*/, '').toUpperCase();
         let tfAns = null;
-        if (marker.indexOf('Đ') !== -1 || marker.indexOf('T') !== -1) tfAns = true;
-        else if (marker.indexOf('S') !== -1 || marker.indexOf('F') !== -1) tfAns = false;
+        if (cleanMarker === 'Đ' || cleanMarker === 'ĐÚNG' || cleanMarker === 'T' || cleanMarker === 'TRUE') tfAns = true;
+        else if (cleanMarker === 'S' || cleanMarker === 'SAI' || cleanMarker === 'F' || cleanMarker === 'FALSE') tfAns = false;
         tfItems.push({
           letter: tfM[2].toLowerCase(),
-          text: tfM[4].trim(),
+          text: tfM[6].trim(),
           answer: tfAns
         });
         mode = 'tf';

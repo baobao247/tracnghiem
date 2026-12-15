@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tracnghiem-pro-v4-2026';
+const CACHE_NAME = 'tracnghiem-pro-v4.1-2026';
 const ASSETS = [
   './',
   './index.html',

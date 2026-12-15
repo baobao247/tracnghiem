@@ -1,5 +1,14 @@
 # Changelog — Luyện Trắc Nghiệm Pro
 
+## [4.1.0] - 2026-12-15 (Impeccable Exam UI Craft & Contrast Polish)
+- **Khắc phục 100% cảnh báo Impeccable trên cả 2 tab nhập đề & phòng thi:**
+  - Chuyển hệ font sang **Be Vietnam Pro** (tiếng Việt rõ dấu), **Bricolage Grotesque** (tiêu đề) và **JetBrains Mono** (mã câu, đồng hồ, thống kê).
+  - Tách bạch token màu chữ (`--primary`, `--success`, `--danger`) với màu nền nút đặc (`--primary-solid: #0369a1`, `--success-solid: #047857`, `--danger-solid: #be123c`) để chữ trắng `#ffffff` trên `button.input-tab.active`, `#startQuizBtn`, `#processBtn` và thanh tiến độ đạt chuẩn WCAG AA (`≥ 5.4:1`–`7.5:1`) ở cả Light/Dark mode; bỏ toàn bộ gradient và nền radial tím/indigo.
+  - Phẳng hóa cấu trúc thẻ lồng (`#dropzone`, `.sample-box`, `.opt-check`, `.opt-select-row`, `.preview-list`) và bỏ sọc viền trái (`side-tab`) ở màn hình làm bài/xem lại, nâng độ tương phản placeholder lên `100%` (`opacity: 1`), nâng `.opt-check .desc` đạt `12px`, bổ sung hỗ trợ `?tab=file|paste` & `?theme=light|dark`.
+  - **Sửa lỗi Parser v4 (`quiz-parser.js`):** Khóa nhận diện câu Đúng/Sai THPT (`RE_TF_LINE`) chỉ khớp chữ thường `a-d` (không để `/i` cướp nhầm đáp án trắc nghiệm `*A.`), đồng thời hỗ trợ cả ký hiệu `*Đ` / `*S` đứng ngay sau `a)` (như đề mẫu `Kiến thức & Đúng/Sai` và phần trợ giúp).
+
+---
+
 ## [4.0.0] - 2026-12-01 (Meta 2026 Parser v4 & Exam Room Rebuild)
 ### Sửa lỗi nghiêm trọng (P0)
 - **Sửa Stale Closure `#startQuizBtn`**: Chuyển sang đọc trực tiếp từ bộ nhớ đề mới nhất vừa phân tích (nạp đề thứ 2 không còn chạy lại đề thứ 1).
